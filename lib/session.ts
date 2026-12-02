@@ -16,6 +16,12 @@ function sessionKey(token: string | undefined) {
   return mode + createHash("sha256").update(token).digest("hex");
 }
 
+/** The server-side session identifier, never the browser's bearer cookie. */
+export async function currentSessionId() {
+  const jar = await cookies();
+  return sessionKey(jar.get(sessionCookieName())?.value);
+}
+
 export type Me = {
   user: User;
   residency: (Residency & { societyName: string }) | null;
@@ -74,8 +80,7 @@ export async function destroySession() {
 }
 
 export async function getMe(): Promise<Me | null> {
-  const jar = await cookies();
-  const token = sessionKey(jar.get(sessionCookieName())?.value);
+  const token = await currentSessionId();
   if (!token) return null;
   const row = await one<User & {
     residencyId: string; societyId: string; societyName: string;

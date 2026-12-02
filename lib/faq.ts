@@ -14,7 +14,7 @@ export const FAQ: [string, string][] = [
   ],
   [
     "Will residents get SMS or WhatsApp alerts?",
-    "Not today. Visitor requests, notices, complaint updates and dues reminders appear in the app’s notification centre. There are no SMS, WhatsApp or phone push alerts yet.",
+    "Visitor requests can reach your phone as push notifications when you enable Gate alerts in Account. Notices, complaint updates and dues reminders appear under the bell in JODO. JODO does not send these alerts by SMS or WhatsApp.",
   ],
   [
     "What does the security guard need?",

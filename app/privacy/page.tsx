@@ -41,6 +41,7 @@ export default function PrivacyPage() {
             <li><strong>Email sign-in:</strong> Supabase Auth and the configured email provider process your address to send a code. JODO uses your address during linking and saves a hash of it to recognize you on future sign-ins.</li>
             <li><strong>Residency:</strong> your society, tower and flat number, whether you're an owner or tenant, and how you were verified.</li>
             <li><strong>Gate activity:</strong> visitors logged for your flat — their name and type (guest, delivery or home help), your decision, check-in and check-out times — and guest passes you create.</li>
+            <li><strong>Optional gate alerts:</strong> if you turn these on, JODO stores this browser’s push address and encryption keys with your signed-in flat. Your browser’s push service delivers an encrypted ticket reference. Your phone retrieves visitor details from JODO and may display them according to your notification settings. Disable gate alerts in Account or sign out to disconnect this sign-in.</li>
             <li><strong>Society records:</strong> maintenance bills for your flat and payments the committee records against them, complaints you raise and their updates, meeting RSVPs, poll votes and amenity reservations.</li>
             <li><strong>Setup requests:</strong> contact and society details you send through the website.</li>
             <li><strong>Usage:</strong> recorded app events, such as actions you take in the workspace.</li>

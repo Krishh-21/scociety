@@ -18,7 +18,7 @@ const TOPICS: { id: string; title: string; items: [string, string][] }[] = [
       ["How do I join my society?", "Sign in with your mobile number and the six-digit code from your SMS. Then choose your society and submit your flat number for committee review."],
       ["I haven’t received a sign-in code.", "Check your mobile number and wait a minute before requesting another code. Enter or paste the six digits from the most recent SMS. If your number changed, contact your society committee about recovering access."],
       ["My flat is already taken.", "Each flat can be held by one verified account. If someone else holds yours, ask your society secretary to help."],
-      ["Where do updates show up?", "In the notification centre — the bell in the app. JODO doesn’t send SMS, WhatsApp or phone push alerts yet, so check the bell when you’re expecting something."],
+      ["Where do updates show up?", "Tap the bell for society updates. To receive a phone notification when someone arrives for your flat, open Account and turn on Gate alerts in a supported browser."],
     ],
   },
   {
@@ -26,6 +26,7 @@ const TOPICS: { id: string; title: string; items: [string, string][] }[] = [
     title: "Visitors & gate",
     items: [
       ["Someone is at the gate for me.", "The guard logs the visit as a guest, delivery or home help for your flat. You’ll see it in the app — approve or deny it, and the guard sees your decision."],
+      ["Can I answer from my phone notification?", "Turn on Gate alerts in Account and allow notifications on this phone. When a visitor arrives, expand the alert to approve or deny their entry. If your browser hides the buttons, tap the alert to open the ticket. Android notification volume, Do Not Disturb and channel settings control whether a banner appears and a sound plays."],
       ["How do guest passes work?", "Create a pass from Visitors with your guest’s name. You get a 12-character code that’s valid for 24 hours; share it with your guest and the guard redeems it at the gate."],
       ["What does the guard record?", "Each visit’s decision, check-in and check-out time. The committee can review the gate activity."],
     ],

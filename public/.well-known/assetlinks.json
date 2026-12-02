@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.jodo.demo",
+      "sha256_cert_fingerprints": [
+        "69:FE:C7:08:36:F8:FB:AF:BE:42:03:B7:4A:68:EE:49:49:63:F0:04:A1:87:CF:D5:3C:F6:55:72:03:AD:D5:2F"
+      ]
+    }
+  }
+]

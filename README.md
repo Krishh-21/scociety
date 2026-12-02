@@ -40,6 +40,12 @@ and `DATABASE_CA_CERT` to the same certificate. Set a random `CRON_SECRET` for
 the daily Vercel schedule in `vercel.json`. The app also checks deadlines as
 people use the booking pages. The hosted demo uses the same test accounts below.
 
+## Gate notifications
+
+Verified residents and secretaries can open Account, enable gate alerts on their phone and approve or deny a pending visitor from the notification. Android controls sound, lock-screen visibility and heads-up banners. The browser must allow notifications and remain signed in. The guard's register also receives decisions made in JODO.
+
+Run the hosted schema initializer for the target database before enabling delivery. If the server uses a separate database role, grant it SELECT, INSERT and DELETE on the new `gate_push_subscription` table in the target schema. Generate one VAPID key pair per environment with `npx web-push generate-vapid-keys`. Set `GATE_PUSH_PUBLIC_KEY`, `GATE_PUSH_PRIVATE_KEY` (a server secret), and `GATE_PUSH_SUBJECT` (an HTTPS contact URL or a monitored mailto address). Keep the pair stable across deployments. Changing it requires residents to subscribe again. The in-app gate register works when push delivery is unavailable.
+
 ## Signing in
 
 Residents and staff use `/login` with their mobile number and a six-digit SMS code.

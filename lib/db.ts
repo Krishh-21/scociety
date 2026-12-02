@@ -427,7 +427,7 @@ const NEIGHBOURS: [string, string][] = [
 export function resetAllData() {
   const db = getDb();
   const tables = [
-    "gate_visit", "gate_pass", "guard_assignment",
+    "gate_push_subscription", "gate_visit", "gate_pass", "guard_assignment",
     "society_complaint_event", "society_complaint",
     "society_amenity_reservation", "society_amenity",
     "society_poll_vote", "society_poll_option", "society_poll",

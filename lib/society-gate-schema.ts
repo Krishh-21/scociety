@@ -40,4 +40,17 @@ CREATE INDEX IF NOT EXISTS idx_gate_visit_society ON gate_visit(societyId, creat
 CREATE INDEX IF NOT EXISTS idx_gate_visit_checkin ON gate_visit(societyId, checkedInAt);
 CREATE INDEX IF NOT EXISTS idx_gate_visit_residency ON gate_visit(residencyId, createdAt);
 CREATE INDEX IF NOT EXISTS idx_gate_pass_residency ON gate_pass(residencyId, createdAt);
+
+CREATE TABLE IF NOT EXISTS gate_push_subscription (
+  endpointHash TEXT PRIMARY KEY,
+  binding TEXT NOT NULL UNIQUE,
+  sessionId TEXT NOT NULL REFERENCES session(token) ON DELETE CASCADE,
+  residencyId TEXT NOT NULL REFERENCES residency(id) ON DELETE CASCADE,
+  endpoint TEXT NOT NULL,
+  p256dh TEXT NOT NULL,
+  auth TEXT NOT NULL,
+  expiresAt TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_gate_push_host ON gate_push_subscription(residencyId);
+CREATE INDEX IF NOT EXISTS idx_gate_push_session ON gate_push_subscription(sessionId);
 `;

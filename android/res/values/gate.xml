@@ -1,0 +1,17 @@
+<resources>
+    <string name="asset_statements" translatable="false">[{\"relation\":[\"delegate_permission/common.handle_all_urls\"],\"target\":{\"namespace\":\"web\",\"site\":\"https://jodo-private-demo.vercel.app\"}}]</string>
+    <string name="gate_channel">Visitors at the gate</string>
+    <string name="gate_quiet_channel">Gate updates</string>
+    <string name="gate_title">Visitor at the gate</string>
+    <string name="save_gate_sound">Save gate chime</string>
+    <string name="gate_sign_in_hint">Sign in, then open Account to turn on gate alerts for your flat.</string>
+    <string name="gate_sound_heading">Gate chime</string>
+    <string name="gate_sound_hint">For browser alerts, save the chime and choose JODO Gate in your browser’s notification sound settings.</string>
+    <string name="preview_gate_sound">Preview chime</string>
+    <string name="stop_gate_sound">Stop preview</string>
+    <string name="saving_gate_sound">Saving chime…</string>
+    <string name="preview_gate_error">Couldn’t play the preview. Try again.</string>
+    <string name="gate_sound_saved">JODO Gate is saved in Notifications.</string>
+    <string name="gate_sound_exported">JODO Gate was saved to your chosen location.</string>
+    <string name="gate_sound_error">Couldn’t save the chime. Please try again.</string>
+</resources>

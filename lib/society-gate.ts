@@ -1,6 +1,7 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { all, inTransaction, one, run } from "./db";
 import { notify } from "./notify";
+import { gatePushBindingMatches, sendGatePush } from "./gate-push";
 import type { Me } from "./session";
 import { requireSocietyCommittee, requireSocietyGuard, requireSocietyMember } from "./society-access";
 
@@ -145,7 +146,7 @@ export async function gateSummary(societyId: string, now = new Date()) {
 }
 
 export async function logVisit(me: Me | null, input: { residencyId: string; kind: string; name: string }, now?: Date) {
-  return inTransaction(async () => {
+  const visit = await inTransaction(async () => {
     const { societyId } = await requireSocietyGuard(me);
     const name = visitorName(input.name);
     const kind = input.kind;
@@ -172,6 +173,8 @@ export async function logVisit(me: Me | null, input: { residencyId: string; kind
     });
     return visitId;
   });
+  await sendGatePush(visit, GATE_TICKET_WINDOW_MINUTES);
+  return visit;
 }
 
 async function markGateRequestRead(visitId: string, at: string) {
@@ -183,10 +186,21 @@ async function markGateRequestRead(visitId: string, at: string) {
   );
 }
 
-export async function decideVisit(me: Me | null, visitId: string, decision: string, now?: Date) {
+export async function decideVisit(
+  me: Me | null,
+  visitId: string,
+  decision: string,
+  now?: Date,
+  alert?: { sessionId: string; binding: string },
+) {
   await inTransaction(async () => {
     const host = memberHost(me);
     if (!(await isHostVerified(host))) throw new GateError("Verify your flat to respond to visitors.");
+    if (alert) {
+      if (!(await gatePushBindingMatches(alert.sessionId, alert.binding, visitId))) {
+        throw new GateAlertAccessError("This alert is no longer linked to your signed-in flat.");
+      }
+    }
     if (decision !== "approved" && decision !== "denied") throw new GateError("Choose approve or deny.");
     const actionTime = now ?? new Date();
     const at = actionTime.toISOString();
@@ -200,6 +214,8 @@ export async function decideVisit(me: Me | null, visitId: string, decision: stri
     await markGateRequestRead(visitId, at);
   });
 }
+
+export class GateAlertAccessError extends GateError {}
 
 export async function cancelVisit(me: Me | null, visitId: string, now?: Date) {
   await inTransaction(async () => {

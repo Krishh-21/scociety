@@ -7,6 +7,7 @@ import { signOut } from "@/app/actions";
 import { AppHeader, type IconName, ModuleLink, Phone, TabBar } from "@/components/ui";
 import { LanguageToggle } from "@/components/forms";
 import ThemeToggle from "@/components/ThemeToggle";
+import GateAlerts, { GateSignOutButton } from "./GateAlerts";
 import { translator } from "@/lib/i18n";
 
 export const dynamic = "force-dynamic";
@@ -83,6 +84,7 @@ export default async function ProfilePage() {
         </div>
 
         <div className="flex flex-col gap-4">
+          <GateAlerts />
           <section className="jd-panel" aria-labelledby="profile-preferences">
             <h2 id="profile-preferences" className="jd-panel__title">Preferences</h2>
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -102,7 +104,7 @@ export default async function ProfilePage() {
           </section>
 
           <form action={signOut}>
-            <button className="btn btn-quiet w-full">{t("common.signOut", "Sign out")}</button>
+            <GateSignOutButton label={t("common.signOut", "Sign out")} />
           </form>
         </div>
         <div className="h-2 md:col-span-2" />

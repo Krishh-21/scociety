@@ -1,0 +1,17 @@
+<resources>
+    <color name="gate_canvas">#121D1C</color>
+    <color name="gate_ink">#F0F1E9</color>
+    <color name="gate_body">#CDD7D1</color>
+    <color name="gate_primary">#226B63</color>
+    <color name="gate_action">#9EDBC8</color>
+    <color name="gate_rule">#394743</color>
+    <bool name="gate_light_bars">false</bool>
+    <style name="Theme.JodoGate" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/gate_canvas</item>
+        <item name="android:statusBarColor">@color/gate_canvas</item>
+        <item name="android:navigationBarColor">@color/gate_canvas</item>
+        <item name="android:windowLightStatusBar">@bool/gate_light_bars</item>
+        <item name="android:windowLightNavigationBar">@bool/gate_light_bars</item>
+        <item name="android:colorAccent">@color/gate_action</item>
+    </style>
+</resources>

@@ -405,7 +405,7 @@ const ROLES = (demo: boolean) =>
 const TRUST: [string, string][] = [
   ["Private to your society", "Only verified residents see your society’s notices, polls and neighbours. Each flat can be claimed by one verified account."],
   ["Roles, not group admins", "Committee tools are only for committee members. Guards see the visitor log for their gate — not dues or complaints."],
-  ["Alerts inside the app", "Updates arrive in JODO’s notification centre. There are no SMS, WhatsApp or phone push alerts yet."],
+  ["A visitor at your gate", "Verified residents can turn on phone alerts for their flat. Approve or deny the visitor from a supported notification, or open the entry ticket in JODO."],
   ["Records you can trace", "Payments, complaint updates and visitor decisions are saved with who made them and when."],
 ];
 
