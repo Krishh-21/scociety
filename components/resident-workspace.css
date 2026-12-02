@@ -471,6 +471,65 @@
     line-height: 1.35;
   }
 
+  @media (max-width: 639px) {
+    .jd-home .rw-tasks {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px 4px;
+      overflow: visible;
+      border: 0;
+      background: transparent;
+    }
+    .jd-home .rw-tasks > li {
+      margin: 0;
+      border: 0;
+    }
+    .jd-home .rw-task {
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 8px 2px;
+      border-radius: 12px;
+      text-align: center;
+    }
+    .jd-home .rw-task:active {
+      background: var(--color-canvas-alt);
+    }
+    .jd-home .rw-task__icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      padding: 0;
+      background: var(--color-brand-50);
+      color: var(--color-brand-700);
+    }
+    .jd-home .rw-task__icon svg {
+      width: 23px;
+      height: 23px;
+    }
+    .jd-home .rw-task__label {
+      justify-content: center;
+      gap: 3px;
+      font-size: 0.8125rem;
+    }
+    .jd-home .rw-ticket {
+      padding: 0;
+      border: 0;
+      background: transparent;
+    }
+    .jd-home .rw-ticket + .rw-ticket {
+      padding-top: 16px;
+      border-top: 1px solid var(--color-line);
+      border-radius: 0;
+    }
+    .jd-home .rw-next {
+      box-shadow: none;
+    }
+    .jd-home .rw-next::before {
+      display: none;
+    }
+  }
+
   /* ------------------------------------------------------ committee desk */
   /* A working register, not a grid of tiles: one ruled row per area, the
      figure that needs someone sized up and marked, the rest left quiet. */

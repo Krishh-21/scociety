@@ -88,9 +88,7 @@
     gap: 12px;
     padding: 10px 16px;
     min-height: 64px;
-    background: color-mix(in srgb, var(--color-canvas) 92%, transparent);
-    backdrop-filter: saturate(1.4) blur(10px);
-    -webkit-backdrop-filter: saturate(1.4) blur(10px);
+    background: var(--color-surface);
     border-bottom: 1px solid var(--color-line);
   }
   .jd-header__brand {
@@ -167,9 +165,7 @@
     position: sticky;
     bottom: 0;
     z-index: 30;
-    background: color-mix(in srgb, var(--color-surface) 96%, transparent);
-    backdrop-filter: saturate(1.4) blur(12px);
-    -webkit-backdrop-filter: saturate(1.4) blur(12px);
+    background: var(--color-surface);
     border-top: 1px solid var(--color-line);
     padding-bottom: env(safe-area-inset-bottom);
   }
@@ -214,11 +210,11 @@
     background: var(--color-canvas-alt);
   }
   .jd-tabs__item[aria-current="page"] {
-    color: var(--color-ink-900);
+    color: var(--color-brand-700);
     font-weight: 600;
   }
   .jd-tabs__item[aria-current="page"] .jd-tabs__icon {
-    background: var(--color-canvas-alt);
+    background: var(--color-brand-50);
     color: var(--color-brand-700);
   }
   @media (max-width: 339px) {

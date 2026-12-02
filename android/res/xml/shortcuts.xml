@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="gate_chime"
+        android:enabled="true"
+        android:icon="@drawable/gate_brand"
+        android:shortcutShortLabel="@string/gate_sound_heading">
+        <intent android:action="com.jodo.demo.GATE_SOUND"
+            android:targetPackage="com.jodo.demo"
+            android:targetClass="com.jodo.demo.MainActivity" />
+    </shortcut>
+</shortcuts>

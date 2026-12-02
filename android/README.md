@@ -8,7 +8,7 @@ The APK includes an original 1.16-second bell phrase. A browser that has verifie
 
 The private demo requires Vercel Authentication. Android's link verifier needs unauthenticated HTTPS access to `/.well-known/assetlinks.json`, so the protected demo uses browser notifications. To use the same chime on that site:
 
-1. In the APK launcher, tap **Preview chime** to hear it, then **Save gate chime**. If the site is open, press Back to return to the launcher.
+1. Long-press the JODO app icon and choose **Gate chime**. You can also press Back from JODO to reach this screen. Tap **Preview chime**, then **Save gate chime**.
 2. Android 10 and later save **JODO Gate.wav** in **Notifications/JODO**. On Android 6–9, choose the **Notifications** folder in the file picker.
 3. Long-press a JODO browser notification, open its notification settings and select **JODO Gate** as the sound if the browser and device expose a sound picker. The choice affects that browser channel.
 

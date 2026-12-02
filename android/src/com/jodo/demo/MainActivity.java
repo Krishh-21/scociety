@@ -24,7 +24,8 @@ import java.util.concurrent.Executors;
 
 /** Shares the system browser's sign-in and Web Push registration with JODO. */
 public final class MainActivity extends Activity {
-    private static final Uri HOME = Uri.parse("https://jodo-private-demo.vercel.app/");
+    private static final Uri HOME = Uri.parse("https://jodo-private-demo.vercel.app/app");
+    private static final String GATE_SOUND = "com.jodo.demo.GATE_SOUND";
     private static final int EXPORT_SOUND = 1;
     private final ExecutorService files = Executors.newSingleThreadExecutor();
     private TwaLauncher launcher;
@@ -46,7 +47,7 @@ public final class MainActivity extends Activity {
                     && HOME.getScheme().equals(incoming.getScheme())
                     && HOME.getAuthority().equals(incoming.getAuthority())) {
                 openJodo(incoming);
-            } else if (getPreferences(MODE_PRIVATE).getBoolean("opened", false)) {
+            } else if (!GATE_SOUND.equals(getIntent().getAction())) {
                 openJodo(HOME);
             }
         }
@@ -104,7 +105,7 @@ public final class MainActivity extends Activity {
         // The helper records the selected browser's signing token. The delegated
         // service only accepts that provider. The browser checks the web origin.
         launcher.launch(new TrustedWebActivityIntentBuilder(uri), new CustomTabsCallback(), null,
-                () -> getPreferences(MODE_PRIVATE).edit().putBoolean("opened", true).apply(),
+                null,
                 (context, builder, provider, done) -> {
                     if (provider == null) {
                         error.setVisibility(View.VISIBLE);

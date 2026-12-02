@@ -33,7 +33,6 @@ import { notificationArea, notificationHref } from "@/app/notifications/links";
 export const dynamic = "force-dynamic";
 
 const IST = "Asia/Kolkata";
-const todayLabel = new Intl.DateTimeFormat("en-IN", { weekday: "long", day: "numeric", month: "long", timeZone: IST });
 const istHour = new Intl.DateTimeFormat("en-GB", { hour: "numeric", hourCycle: "h23", timeZone: IST });
 
 /** How many gate requests the dashboard answers inline before pointing to the full queue. */
@@ -60,10 +59,8 @@ export default async function HomePage() {
   return (
     <Phone wide>
       <AppHeader
-        brand
-        kicker={todayLabel.format(new Date())}
         title={me.residency.societyName}
-        subtitle={`${t("home.flat", "Flat")} ${me.residency.flat} · ${greeting}, ${firstName}`}
+        subtitle={`${t("home.flat", "Flat")} ${me.residency.flat}`}
         right={
           <>
             <NotificationBell unread={unread} />
@@ -77,7 +74,7 @@ export default async function HomePage() {
           </>
         }
       />
-      <ResidentDashboard me={me} t={t} updates={updates} />
+      <ResidentDashboard me={me} t={t} updates={updates} greeting={`${greeting}, ${firstName}`} />
       <TabBar active="home" t={t} context={{ society: me.residency.societyName, flat: me.residency.flat }} />
     </Phone>
   );
@@ -87,7 +84,7 @@ export default async function HomePage() {
 
 type Hero = Omit<Parameters<typeof NextAction>[0], "headingId" | "then" | "children"> & { key: string; icon: IconName; short: string; meta?: string; href: string };
 
-async function ResidentDashboard({ me, t, updates }: { me: Me; t: T; updates: Notification[] }) {
+async function ResidentDashboard({ me, t, updates, greeting }: { me: Me; t: T; updates: Notification[]; greeting: string }) {
   const residency = me.residency!;
   const { societyId } = residency;
   const committee = me.user.role === "secretary";
@@ -210,23 +207,20 @@ async function ResidentDashboard({ me, t, updates }: { me: Me; t: T; updates: No
   const everyday: Task[] = [
     {
       href: "/society/visitors", icon: "gate", label: t("nav.visitors", "Visitors"),
-      note: gate.length ? `${gate.length} waiting` : "Gate log",
       badge: gate.length || undefined, badgeLabel: gate.length ? `${gate.length} waiting` : undefined,
     },
-    { href: "/society/visitors#invite-guest", icon: "key", label: t("home.inviteGuest", "Invite a guest"), note: "One-time code" },
+    { href: "/society/visitors#invite-guest", icon: "key", label: t("home.inviteGuest", "Invite a guest") },
     {
       href: "/society/finance", icon: "wallet", label: t("home.dues", "Dues"),
-      note: unpaid.length ? `${unpaid.length} unpaid` : bills.length ? "Paid up" : "Bills",
       badge: unpaid.length || undefined, badgeLabel: unpaid.length ? `${unpaid.length} unpaid` : undefined,
     },
     {
       href: "/society/complaints", icon: "wrench", label: t("nav.helpdesk", "Helpdesk"),
-      note: committee ? "Society queue" : openCount ? `${openCount} open` : "Report an issue",
       badge: !committee && openCount ? openCount : undefined,
       badgeLabel: !committee && openCount ? `${openCount} open` : undefined,
     },
-    { href: "/society/community#amenities", icon: "calendar", label: t("home.amenities", "Amenities"), note: "Reserve a space" },
-    { href: "/society/community#notices", icon: "megaphone", label: t("home.notices", "Notices"), note: pinned ? "1 pinned" : "From the committee" },
+    { href: "/society/community#amenities", icon: "calendar", label: t("home.amenities", "Amenities") },
+    { href: "/society/community#notices", icon: "megaphone", label: t("home.notices", "Notices") },
   ];
 
   const deskSection = desk && (
@@ -239,7 +233,7 @@ async function ResidentDashboard({ me, t, updates }: { me: Me; t: T; updates: No
   const gateFirst = gate.length > 0;
 
   return (
-    <div className="flex-1 px-4 py-4 sm:px-6 lg:px-8 lg:pt-2 flex flex-col gap-5 sm:gap-6">
+    <div className="jd-home flex-1 px-4 py-4 sm:px-6 lg:px-8 flex flex-col gap-5 sm:gap-6">
       {/* The live region stays mounted so a refresh that brings a new request is announced. */}
       <div aria-live="polite" className={gateFirst ? undefined : "sr-only"}>
         {gateFirst && <GateAction visits={gate} then={candidates.slice(0, 3)} />}
@@ -249,8 +243,14 @@ async function ResidentDashboard({ me, t, updates }: { me: Me; t: T; updates: No
       {/* A secretary's desk sits right under the header; their own flat follows. */}
       {committee && deskSection}
 
-      {!gateFirst && (headline || !committee) && (
-        headline ? (
+      {!committee && (
+        <section aria-labelledby="resident-home-greeting">
+          <h2 id="resident-home-greeting" className="mb-3 text-xl font-semibold break-words">{greeting}</h2>
+          <TaskStrip label={t("home.shortcuts", "Society shortcuts")} tasks={everyday} />
+        </section>
+      )}
+
+      {!gateFirst && headline && (
           <NextAction
             headingId="home-next"
             tone={headline.tone}
@@ -262,30 +262,12 @@ async function ResidentDashboard({ me, t, updates }: { me: Me; t: T; updates: No
             secondary={headline.secondary}
             then={then}
           />
-        ) : (
-          <NextAction
-            headingId="home-next"
-            tone="calm"
-            kicker={`${t("home.flat", "Flat")} ${residency.flat}`}
-            title={t("home.next.clear", "Nothing needs you right now")}
-            detail={
-              <p>
-                No one at the gate{bills.length ? ", dues are paid" : ""}
-                {committee ? "" : ", no open complaints"} and no votes or RSVPs pending.
-              </p>
-            }
-            primary={{ href: "/society/visitors#invite-guest", label: "Invite a guest" }}
-            secondary={amenities.length ? { href: "/society/community#amenities", label: "Reserve an amenity" } : undefined}
-          />
-        )
       )}
 
-      <TaskStrip label={t("home.shortcuts", "Society shortcuts")} tasks={everyday} />
+      {committee && <TaskStrip label={t("home.shortcuts", "Society shortcuts")} tasks={everyday} />}
 
       <div className="grid gap-5 sm:gap-6 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
         <div className="flex flex-col gap-4 sm:gap-5 min-w-0">
-          <SectionTitle id="home-digest" kicker={residency.societyName} title={t("home.digest", "Around the building")} />
-
           {/* ---------------------------------------------------- notice board */}
           <Panel
             id="home-notices" icon="megaphone" title={t("home.noticeBoard", "Notice board")}
@@ -328,11 +310,10 @@ async function ResidentDashboard({ me, t, updates }: { me: Me; t: T; updates: No
           </Panel>
 
           {/* ------------------------------------------------- coming up */}
-          <Panel
+          {(nextMeeting || openPolls.length > 0 || myReservations.length > 0) && <Panel
             id="home-coming-up" icon="calendar" title={t("home.comingUp", "Coming up")}
             action={{ href: "/society/community#meetings", label: "Community" }}
           >
-            {nextMeeting || openPolls.length || myReservations.length ? (
               <ul className="jd-rows" role="list">
                 {nextMeeting && (
                   <li>
@@ -378,22 +359,15 @@ async function ResidentDashboard({ me, t, updates }: { me: Me; t: T; updates: No
                   </li>
                 ))}
               </ul>
-            ) : (
-              <EmptyNote
-                action={amenities.length ? { href: "/society/community#amenities", label: "Reserve an amenity" } : undefined}
-              >
-                No meetings, open polls or amenity bookings ahead.
-              </EmptyNote>
-            )}
-          </Panel>
+          </Panel>}
 
           {/* -------------------------------------------------------- updates */}
-          <Panel
+          {updates.length > 0 && <Panel
             id="home-updates" icon="bell" title={t("home.updates", "Updates for you")}
             action={updates.length ? { href: "/notifications", label: "All updates" } : undefined}
           >
             <UpdatesList updates={updates} />
-          </Panel>
+          </Panel>}
         </div>
 
         {/* ------------------------------------------- your flat (right rail) */}
