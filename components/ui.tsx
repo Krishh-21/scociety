@@ -952,6 +952,7 @@ export function SlotLoad({ deal }: { deal: DealView }) {
 
 export function AppHeader({
   title,
+  titleAs: Title = "h1",
   subtitle,
   kicker,
   right,
@@ -959,6 +960,7 @@ export function AppHeader({
   brand = false,
 }: {
   title: string;
+  titleAs?: "h1" | "p";
   subtitle?: string;
   /** A short line above the title — today's date on the dashboard. */
   kicker?: string;
@@ -987,8 +989,8 @@ export function AppHeader({
       ) : null}
       <div className="min-w-0 flex-1">
         {kicker && <p className="jd-header__kicker truncate">{kicker}</p>}
-        <h1 className={`jd-header__title ${brand ? "break-words" : "truncate"}`}>{title}</h1>
-        {subtitle && <p className={`jd-header__subtitle ${brand ? "break-words" : "truncate"}`}>{subtitle}</p>}
+        <Title className="jd-header__title break-words">{title}</Title>
+        {subtitle && <p className="jd-header__subtitle break-words">{subtitle}</p>}
       </div>
       {right && <div className="shrink-0 flex items-center gap-2">{right}</div>}
     </header>

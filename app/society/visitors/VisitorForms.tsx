@@ -63,10 +63,10 @@ export function VisitDecisionForm({ visitId }: { visitId: string }) {
     <form action={action} aria-busy={pending} className="mt-3 space-y-2">
       <input type="hidden" name="visitId" value={visitId} />
       <div className="flex gap-2">
-        <button className="btn btn-save flex-1 min-h-10 px-3 text-sm" name="decision" value="approved" disabled={pending}>
+        <button className="btn btn-save flex-1 min-h-11 px-1 sm:px-3 text-sm" name="decision" value="approved" disabled={pending}>
           Approve entry
         </button>
-        <button className="btn flex-1 min-h-10 px-3 text-sm bg-danger-50 text-danger-600" name="decision" value="denied" disabled={pending}>
+        <button className="btn flex-1 min-h-11 px-1 sm:px-3 text-sm bg-danger-50 text-danger-600" name="decision" value="denied" disabled={pending}>
           Deny entry
         </button>
       </div>

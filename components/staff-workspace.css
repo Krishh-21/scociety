@@ -1,0 +1,651 @@
+/*
+ * Staff workspaces (gate register, vendor route sheet, ops triage).
+ * Everything is scoped to `.sw`. Inside it the global tokens are re-pointed to
+ * a warm civic palette — ivory paper, evening ink, peacock teal for the
+ * primary action — so existing `.card`, `.btn-primary` and `text-ink-*`
+ * utilities follow along. Terracotta and amber are kept for things that need
+ * someone to act; nothing decorative uses them.
+ */
+@layer properties, theme, base, components, utilities;
+
+@layer components {
+  .sw {
+    --sw-ivory: #f8f3e9;
+    --sw-paper: #fffdf8;
+    --sw-ink: #1f2433;
+    --sw-ink-2: #3d4354;
+    --sw-ink-3: #5b6070;
+    --sw-line: #e3dacb;
+    --sw-teal: #0d6b69;
+    --sw-teal-strong: #0a5654;
+    --sw-teal-wash: #e1f0ed;
+    --sw-terra: #a9471f;
+    --sw-terra-wash: #fbe9df;
+    --sw-amber: #8f5c00;
+    --sw-amber-wash: #fcf0d6;
+
+    --color-canvas: var(--sw-ivory);
+    --color-canvas-alt: #f0e9dc;
+    --color-surface: var(--sw-paper);
+    --color-line: var(--sw-line);
+    --color-ink-900: var(--sw-ink);
+    --color-ink-700: var(--sw-ink-2);
+    --color-ink-500: var(--sw-ink-3);
+    --color-ink-300: #59606e;
+    --color-brand-50: var(--sw-teal-wash);
+    --color-brand-500: #138582;
+    --color-brand-600: var(--sw-teal);
+    --color-brand-700: var(--sw-teal-strong);
+    --color-warn-50: var(--sw-amber-wash);
+    --color-warn-600: var(--sw-amber);
+    --jd-amber: var(--sw-terra);
+    --jd-amber-bg: var(--sw-terra-wash);
+    --jd-amber-line: #e6b49c;
+
+    display: block;
+    min-height: 100vh;
+    background: var(--sw-ivory);
+    color: var(--sw-ink);
+  }
+  .jd-app .sw {
+    min-height: 100%;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .sw {
+      --sw-ivory: #14161d;
+      --sw-paper: #1c1f28;
+      --sw-ink: #f2ede3;
+      --sw-ink-2: #d6d0c4;
+      --sw-ink-3: #b3ada1;
+      --sw-line: #343845;
+      --sw-teal: #176c68;
+      --sw-teal-strong: #79d0c7;
+      --sw-teal-wash: #15302f;
+      --sw-terra: #f0916a;
+      --sw-terra-wash: #3a231a;
+      --sw-amber: #efbf62;
+      --sw-amber-wash: #31270f;
+      --color-canvas-alt: #262a35;
+      --color-ink-300: #a29d92;
+      --jd-amber-line: #6e3d28;
+    }
+  }
+  :root[data-theme="dark"] .sw {
+    --sw-ivory: #14161d;
+    --sw-paper: #1c1f28;
+    --sw-ink: #f2ede3;
+    --sw-ink-2: #d6d0c4;
+    --sw-ink-3: #b3ada1;
+    --sw-line: #343845;
+    --sw-teal: #176c68;
+    --sw-teal-strong: #79d0c7;
+    --sw-teal-wash: #15302f;
+    --sw-terra: #f0916a;
+    --sw-terra-wash: #3a231a;
+    --sw-amber: #efbf62;
+    --sw-amber-wash: #31270f;
+    --color-canvas-alt: #262a35;
+    --color-ink-300: #a29d92;
+    --jd-amber-line: #6e3d28;
+  }
+
+  .sw :focus-visible {
+    outline-color: var(--sw-teal-strong);
+  }
+
+  /* Shared shape: controls at 10px, status labels as small stamps, not pills. */
+  .sw .btn {
+    border-radius: 10px;
+  }
+  .sw .pill {
+    border-radius: 6px;
+  }
+
+  /* Each console reads differently: the guard's register is a two-column
+     desk, the vendor's run is one narrow sheet you read at a door, ops is
+     the widest and densest list. */
+  .sw[data-staff-role="guard"] {
+    --sw-width: 1200px;
+  }
+  .sw[data-staff-role="vendor"] {
+    --sw-width: 960px;
+  }
+  .sw[data-staff-role="ops"] {
+    --sw-width: 1320px;
+  }
+
+  /* ------------------------------------------------------------ masthead */
+  /* The page's letterhead: same paper as the page, one step darker, with
+     the role named in plain words. No dark band, no gradient. */
+  .sw-mast {
+    background: var(--color-canvas-alt);
+    color: var(--sw-ink);
+    border-bottom: 1px solid var(--sw-line);
+  }
+  .sw-mast__inner {
+    max-width: var(--sw-width, 1200px);
+    margin: 0 auto;
+    padding: 20px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  @media (min-width: 640px) {
+    .sw-mast__inner {
+      padding: 24px;
+    }
+  }
+  .sw-mast__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .sw-mast__role {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--sw-teal-strong);
+  }
+  .sw-mast__title {
+    margin-top: 4px;
+    font-size: 24px;
+    line-height: 1.15;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    overflow-wrap: anywhere;
+  }
+  @media (min-width: 640px) {
+    .sw-mast__title {
+      font-size: 28px;
+    }
+  }
+  .sw-mast__context {
+    margin-top: 4px;
+    font-size: 14px;
+    color: var(--sw-ink-3);
+  }
+  .sw-mast__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .sw-mast__btn {
+    min-height: 44px;
+    padding: 0 16px;
+    font-size: 14px;
+    background: var(--sw-paper);
+    color: var(--sw-ink-2);
+    box-shadow: inset 0 0 0 1px var(--sw-line);
+  }
+  .sw-mast__btn:hover {
+    color: var(--sw-ink);
+    box-shadow: inset 0 0 0 1px var(--sw-ink-3);
+  }
+  .sw-mast__bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 24px;
+    padding-top: 16px;
+    border-top: 1px solid var(--sw-line);
+  }
+  .sw-mast__primary {
+    min-height: 48px;
+    padding: 0 20px;
+    font-size: 15px;
+    background: var(--sw-teal);
+    color: #fff;
+  }
+  .sw-mast__primary[data-urgent] {
+    background: #b4532a;
+  }
+  .sw-mast__primary:hover {
+    filter: brightness(1.08);
+  }
+  @media (max-width: 479px) {
+    .sw-mast__primary {
+      width: 100%;
+    }
+  }
+
+  /* ---------------------------------------------------------- tally line */
+  /* Plain counts in a sentence-like line. Zeros step back, a count that
+     needs someone now is the only coloured figure. */
+  .sw-tally {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 20px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .sw-tally__item,
+  .sw-tally__link {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+  }
+  .sw-tally__item {
+    min-height: 32px;
+    align-items: center;
+  }
+  .sw-tally__link {
+    min-height: 44px;
+    align-items: center;
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: var(--sw-line);
+    text-underline-offset: 6px;
+  }
+  .sw-tally__link:hover {
+    text-decoration-color: currentColor;
+  }
+  .sw-tally__value {
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--sw-ink);
+  }
+  .sw-tally__label {
+    font-size: 14px;
+    color: var(--sw-ink-2);
+  }
+  .sw-tally__item[data-zero] .sw-tally__value,
+  .sw-tally__item[data-zero] .sw-tally__label {
+    font-weight: 400;
+    color: var(--sw-ink-3);
+  }
+  .sw-tally__item[data-hot] .sw-tally__value {
+    color: var(--sw-terra);
+  }
+
+  /* ------------------------------------------------------- section nav */
+  /* Jump links, read as the page's table of contents: text with an
+     underline for the hovered one, counts as quiet figures. */
+  .sw-nav {
+    position: sticky;
+    top: 0;
+    z-index: 15;
+    background: color-mix(in srgb, var(--sw-ivory) 96%, transparent);
+    border-bottom: 1px solid var(--sw-line);
+  }
+  .sw-nav__list {
+    max-width: var(--sw-width, 1200px);
+    margin: 0 auto;
+    padding: 0 12px;
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+  @media (min-width: 640px) {
+    .sw-nav__list {
+      padding: 0 20px;
+    }
+  }
+  .sw-nav__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 48px;
+    padding: 0 4px;
+    margin: 0 4px;
+    white-space: nowrap;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--sw-ink-2);
+    border-bottom: 2px solid transparent;
+    transition: border-color 0.15s ease, color 0.15s ease;
+  }
+  .sw-nav__link:hover {
+    color: var(--sw-ink);
+    border-bottom-color: var(--sw-teal-strong);
+  }
+  .sw-nav__count {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--sw-ink-3);
+  }
+  .sw-nav__link[data-hot] .sw-nav__count {
+    min-width: 20px;
+    padding: 0 6px;
+    border-radius: 6px;
+    text-align: center;
+    font-weight: 600;
+    background: var(--sw-terra-wash);
+    color: var(--sw-terra);
+  }
+
+  /* -------------------------------------------------------------- body */
+  .sw-body {
+    max-width: var(--sw-width, 1200px);
+    margin: 0 auto;
+    padding: 24px 16px 48px;
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+  }
+  @media (min-width: 640px) {
+    .sw-body {
+      padding: 32px 24px 64px;
+      gap: 40px;
+    }
+  }
+
+  .sw-section {
+    scroll-margin-top: 64px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+  }
+  .sw-section[data-tone="urgent"],
+  .sw-section[data-tone="attention"] {
+    padding-inline-start: 16px;
+    border-inline-start: 3px solid var(--sw-terra);
+  }
+  .sw-section[data-tone="attention"] {
+    border-inline-start-color: var(--sw-amber);
+  }
+  .sw-section__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--sw-line);
+  }
+  .sw-section__title {
+    font-size: 18px;
+    line-height: 1.3;
+    font-weight: 600;
+    color: var(--sw-ink);
+  }
+  .sw-section__count {
+    margin-inline-start: 8px;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--sw-ink-3);
+  }
+  .sw-section[data-tone="urgent"] .sw-section__count {
+    font-weight: 600;
+    color: var(--sw-terra);
+  }
+  .sw-section[data-tone="attention"] .sw-section__count {
+    font-weight: 600;
+    color: var(--sw-amber);
+  }
+  .sw-section__lead {
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--sw-ink-3);
+    max-width: 68ch;
+  }
+  /* A section with nothing in it is a single quiet line, so the busy ones
+     carry the page. */
+  .sw-section[data-empty] .sw-section__title {
+    font-size: 16px;
+    color: var(--sw-ink-2);
+  }
+
+  .sw-empty {
+    padding: 4px 0;
+  }
+  .sw-empty__title {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--sw-ink-2);
+  }
+  .sw-empty__body {
+    margin-top: 2px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--sw-ink-3);
+    max-width: 60ch;
+  }
+
+  /* Rows that read as a list on a phone and as a table from tablet up. */
+  @media (min-width: 768px) {
+    .sw-table :is(td, th):not(:first-child, :last-child) { padding-inline: 8px; }
+  }
+  @media (max-width: 767px) {
+    .sw-table thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+    .sw-table,
+    .sw-table tbody,
+    .sw-table tr,
+    .sw-table th,
+    .sw-table td {
+      display: block;
+      width: 100%;
+    }
+    .sw-table tr {
+      padding: 12px 0;
+    }
+    .sw-table tr + tr {
+      border-top: 1px solid var(--sw-line);
+    }
+    .sw-table tbody th,
+    .sw-table td {
+      padding: 3px 0 !important;
+      text-align: start;
+    }
+    .sw-table td[data-label]::before {
+      content: attr(data-label);
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--sw-ink-3);
+    }
+    .sw-table td:empty {
+      display: none;
+    }
+  }
+
+  /* ------------------------------------------------ guard: shift register */
+  .sw-guard {
+    display: grid;
+    gap: 28px;
+  }
+  @media (min-width: 1024px) {
+    .sw-guard {
+      grid-template-columns: minmax(320px, 380px) minmax(0, 1fr);
+      align-items: start;
+    }
+    .sw-guard__desk {
+      position: sticky;
+      top: 72px;
+    }
+  }
+  .sw-guard__desk,
+  .sw-guard__register {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    min-width: 0;
+  }
+  /* The desk is where the guard writes; the register beside it is what
+     they read. The first desk form carries the one teal edge. */
+  .sw-desk {
+    padding: 20px;
+    border-radius: var(--radius-card, 16px);
+    background: var(--sw-paper);
+    border: 1px solid var(--sw-line);
+    box-shadow: inset 0 3px 0 var(--sw-teal);
+    scroll-margin-top: 64px;
+  }
+  .sw-desk + .sw-desk {
+    box-shadow: none;
+  }
+  .sw-desk__title {
+    font-size: 18px;
+    font-weight: 600;
+  }
+  .sw-desk__note {
+    margin: 4px 0 16px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--sw-ink-3);
+  }
+  .sw-lane {
+    scroll-margin-top: 64px;
+    padding-inline-start: 16px;
+    border-inline-start: 3px solid var(--sw-line);
+  }
+  .sw-lane[data-tone="urgent"] {
+    border-inline-start-color: var(--sw-terra);
+  }
+  .sw-lane[data-tone="attention"] {
+    border-inline-start-color: var(--sw-amber);
+  }
+  .sw-lane[data-tone="active"] {
+    border-inline-start-color: var(--sw-teal);
+  }
+
+  /* ------------------------------------------------ vendor: route sheet */
+  .sw-route {
+    display: grid;
+    gap: 0;
+    border-radius: var(--radius-card, 16px);
+    background: var(--sw-paper);
+    border: 1px solid var(--sw-line);
+    overflow: hidden;
+    scroll-margin-top: 64px;
+  }
+  @media (min-width: 768px) {
+    .sw-route {
+      grid-template-columns: 112px minmax(0, 1fr);
+    }
+  }
+  .sw-route__day {
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+    padding: 10px 16px;
+    background: var(--color-canvas-alt);
+    border-bottom: 1px solid var(--sw-line);
+  }
+  @media (min-width: 768px) {
+    .sw-route__day {
+      flex-direction: column;
+      gap: 2px;
+      padding: 16px;
+      border-bottom: 0;
+      border-inline-end: 1px solid var(--sw-line);
+    }
+  }
+  .sw-route[data-live] .sw-route__day {
+    background: var(--sw-teal-wash);
+  }
+  .sw-route__date {
+    font-size: 16px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .sw-route__state {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--sw-ink-3);
+  }
+  .sw-route[data-live] .sw-route__state {
+    color: var(--sw-teal-strong);
+  }
+  .sw-route__main {
+    padding: 16px 20px;
+    min-width: 0;
+  }
+  .sw-route tr[data-now] {
+    background: var(--sw-teal-wash);
+  }
+  @media (min-width: 768px) {
+    .sw-route tr[data-now] > :first-child {
+      box-shadow: inset 3px 0 0 var(--sw-teal);
+      padding-inline-start: 8px;
+    }
+  }
+  @media (max-width: 767px) {
+    .sw-route tr[data-now] {
+      margin: 0 -16px;
+      padding-inline: 16px;
+      width: calc(100% + 32px);
+    }
+  }
+
+  /* --------------------------------------------------- ops: triage board */
+  .sw-triage {
+    display: grid;
+    gap: 28px;
+  }
+  @media (min-width: 1024px) {
+    .sw-triage {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+      gap: 28px 32px;
+    }
+  }
+  .sw-queue {
+    display: flex;
+    flex-direction: column;
+  }
+  .sw-queue > li {
+    padding: 12px 16px;
+    background: var(--sw-paper);
+    border: 1px solid var(--sw-line);
+  }
+  .sw-queue > li + li {
+    border-top: 0;
+  }
+  .sw-queue > li:first-child {
+    border-radius: var(--radius-card, 16px) var(--radius-card, 16px) 0 0;
+  }
+  .sw-queue > li:last-child {
+    border-radius: 0 0 var(--radius-card, 16px) var(--radius-card, 16px);
+  }
+  .sw-queue > li:only-child {
+    border-radius: var(--radius-card, 16px);
+  }
+  .sw-metrics {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1px;
+    border-radius: var(--radius-card, 16px);
+    overflow: hidden;
+    background: var(--sw-line);
+    border: 1px solid var(--sw-line);
+  }
+  @media (min-width: 768px) {
+    .sw-metrics {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  .sw-metrics > div {
+    padding: 12px 16px;
+    background: var(--sw-paper);
+  }
+  .sw-metrics dt {
+    font-size: 13px;
+    color: var(--sw-ink-3);
+  }
+  .sw-metrics dd {
+    margin-top: 2px;
+    font-size: 18px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sw-nav__link {
+      transition: none;
+    }
+  }
+}

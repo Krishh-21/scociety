@@ -7,6 +7,7 @@ import { unreadCount } from "@/lib/notify";
 import { getMe, type Me } from "@/lib/session";
 import { translator } from "@/lib/i18n";
 import { requireSocietyGuard, requireSocietyMember, SocietyAccessError } from "@/lib/society-access";
+import { mastButtonClass, SectionNav, StaffMasthead, StaffTally, StaffWorkspace, type SectionTone } from "@/components/StaffWorkspace";
 import {
   committeeGateVisits, GATE_TICKET_WINDOW_MINUTES, gateDirectory, gateKindLabels, gateSummary, guardVisits, residentPasses, residentVisits,
   type GateStatus, type GateVisit,
@@ -33,6 +34,10 @@ const visitStatus: Record<GateStatus, { label: string; style: string }> = {
 };
 
 const mainClass = "flex flex-1 flex-col gap-5 px-4 py-4 pb-7 sm:px-6 lg:px-8";
+
+const shiftDate = new Intl.DateTimeFormat("en-IN", {
+  weekday: "long", day: "numeric", month: "long", timeZone: "Asia/Kolkata",
+});
 
 function Stamp({ label, value }: { label: string; value: string }) {
   return (
@@ -74,7 +79,7 @@ function VisitCard({ id, visit, alert = false, children }: { id: string; visit: 
 }
 
 function VisitList({
-  id, title, description, visits, empty, live, action, heading: Heading = "h2", cardIdPrefix = "visit", alertPending = false,
+  id, title, description, visits, empty, live, action, heading: Heading = "h2", cardIdPrefix = "visit", alertPending = false, tone,
 }: {
   id?: string;
   title: string;
@@ -87,12 +92,17 @@ function VisitList({
   cardIdPrefix?: string;
   /** Pending requests addressed to this resident get the alert treatment. */
   alertPending?: boolean;
+  /** Staff register lanes get a coloured edge for how urgent they are. */
+  tone?: SectionTone;
 }) {
   if (!visits.length && !empty) return null;
   return (
-    <section id={id} tabIndex={id ? -1 : undefined} className="scroll-mt-28 space-y-2.5">
+    <section
+      id={id} tabIndex={id ? -1 : undefined} data-tone={tone}
+      className={`scroll-mt-28 space-y-2.5 ${tone ? "sw-lane" : ""}`}
+    >
       <div className="flex items-center justify-between gap-2">
-        <Heading className={Heading === "h3" ? "text-sm font-bold text-ink-700" : "jd-section-title"}>
+        <Heading className={Heading === "h3" && !tone ? "text-sm font-bold text-ink-700" : "jd-section-title"}>
           {title}
           {visits.length > 0 && <span className="ms-2 tnum text-ink-500 font-bold">{visits.length}</span>}
         </Heading>
@@ -119,10 +129,10 @@ function VisitList({
   );
 }
 
-function SignOutButton() {
+function SignOutButton({ className = "btn btn-quiet min-h-9 px-3 text-[13px]" }: { className?: string }) {
   return (
     <form action={signOut}>
-      <button className="btn btn-quiet min-h-9 px-3 text-[13px]">Sign out</button>
+      <button className={className}>Sign out</button>
     </form>
   );
 }
@@ -138,72 +148,92 @@ async function renderGuardDesk(me: Me) {
   const pending = visits.filter(({ status }) => status === "pending");
   const history = visits.filter(({ status }) => status !== "checked_in" && status !== "approved" && status !== "pending");
 
+  const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+  const primary = approved.length
+    ? { href: "#gate-ready", label: `Check in ${plural(approved.length, "approved visitor")}`, urgent: true }
+    : { href: "#log-arrival", label: "Log an arrival" };
+
   return (
-    <Phone wide>
-      <AppHeader title="Gate desk" subtitle={societyName} right={<SignOutButton />} />
-      <main className={`${mainClass} lg:grid lg:grid-cols-[400px_minmax(0,1fr)] lg:items-start lg:gap-6`}>
-        <div className="flex flex-col gap-5 min-w-0">
-        <dl className="card grid grid-cols-3 divide-x divide-line rtl:divide-x-reverse py-3 text-center">
-          {[
-            { label: "Pending", count: pending.length },
-            { label: "On site", count: inside.length },
-            { label: "Arrivals today", count: visitorsToday },
-          ].map(({ label, count }) => (
-            <div className="flex flex-col gap-0.5 px-1" key={label}>
-              <dt className="text-[12px] font-bold text-ink-500">{label}</dt>
-              <dd className={`tnum text-2xl font-extrabold ${label === "Pending" && count > 0 ? "text-warn-600" : ""}`}>{count}</dd>
-            </div>
-          ))}
-        </dl>
-
-        <section className="card space-y-3 p-4 sm:p-5">
-          <h2 className="jd-section-title">Log an arrival</h2>
-          <p className="text-[13px] text-ink-500">
-            Entry requests go to the resident’s JODO inbox. If the resident does not respond or JODO is offline,
-            use the society’s phone or intercom procedure.
-          </p>
-          <p className="text-[13px] text-ink-500">
-            Each request allows {GATE_TICKET_WINDOW_MINUTES} minutes for a response. Once approved, there are {GATE_TICKET_WINDOW_MINUTES} minutes to check in.
-          </p>
-          <LogVisitForm flats={flats} />
-        </section>
-        <section className="card space-y-3 p-4 sm:p-5">
-          <h2 className="jd-section-title">Guest pass</h2>
-          <RedeemGuestPassForm />
-        </section>
-        </div>
-
-        <div className="flex flex-col gap-5 min-w-0">
-        <section aria-labelledby="gate-log-title" className="space-y-3">
-          <div className="flex items-center justify-between gap-2">
-            <h2 id="gate-log-title" className="jd-section-title">Gate log</h2>
-            <AutoRefresh intervalMs={6_000} />
+    <StaffWorkspace role="guard">
+      <StaffMasthead
+        role="Gate shift register"
+        title={societyName}
+        context={shiftDate.format(now)}
+        actions={<SignOutButton className={mastButtonClass} />}
+        primary={primary}
+        tally={
+          <StaffTally
+            label="Gate right now"
+            items={[
+              { label: "approved to enter", value: approved.length, urgent: true, href: "#gate-ready" },
+              { label: "waiting for resident", value: pending.length, href: "#gate-waiting" },
+              { label: "on site", value: inside.length, href: "#gate-on-site" },
+              { label: visitorsToday === 1 ? "arrival today" : "arrivals today", value: visitorsToday },
+            ]}
+          />
+        }
+      />
+      <SectionNav
+        label="Gate desk sections"
+        items={[
+          { href: "#log-arrival", label: "Log arrival" },
+          { href: "#redeem-pass", label: "Guest pass" },
+          { href: "#gate-ready", label: "Ready", count: approved.length, urgent: true },
+          { href: "#gate-waiting", label: "Waiting", count: pending.length },
+          { href: "#gate-on-site", label: "On site", count: inside.length },
+          { href: "#gate-history", label: "Recent" },
+        ]}
+      />
+      <main className="sw-body">
+        <div className="sw-guard">
+          <div className="sw-guard__desk">
+            <section id="log-arrival" tabIndex={-1} aria-labelledby="log-arrival-title" className="sw-desk">
+              <h2 id="log-arrival-title" className="sw-desk__title">Log an arrival</h2>
+              <p className="sw-desk__note">
+                Allow {GATE_TICKET_WINDOW_MINUTES} minutes for a reply. Approval lasts {GATE_TICKET_WINDOW_MINUTES} minutes. If offline or unanswered, call the flat by phone or intercom.
+              </p>
+              <LogVisitForm flats={flats} />
+            </section>
+            <section id="redeem-pass" tabIndex={-1} aria-labelledby="redeem-pass-title" className="sw-desk">
+              <h2 id="redeem-pass-title" className="sw-desk__title">Guest pass</h2>
+              <p className="sw-desk__note">A guest with a valid pass already has approval.</p>
+              <RedeemGuestPassForm />
+            </section>
           </div>
-          <VisitList
-            title="Ready to check in" heading="h3" visits={approved}
-            action={(visit) => (
-              <div className="flex flex-wrap items-start gap-x-2">
-                <VisitMovementForm visitId={visit.id} direction="in" />
-                <CancelVisitForm visitId={visit.id} />
-              </div>
-            )}
-          />
-          <VisitList
-            title="Waiting for resident" heading="h3" visits={pending}
-            action={(visit) => <CancelVisitForm visitId={visit.id} />}
-          />
-          <VisitList
-            title="Checked in" heading="h3" visits={inside}
-            action={(visit) => <VisitMovementForm visitId={visit.id} direction="out" />}
-          />
-          {!approved.length && !pending.length && !inside.length && (
-            <p className="card p-4 text-sm text-ink-500">There are no active visitors at the gate.</p>
-          )}
-        </section>
-        <VisitList title="Recent activity" visits={history} />
+
+          <div className="sw-guard__register">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="sw-section__title">Register</h2>
+              <AutoRefresh intervalMs={6_000} />
+            </div>
+            <VisitList
+              id="gate-ready" heading="h3" title="Ready to check in" visits={approved} tone="urgent"
+              empty="No visitors ready to check in."
+              action={(visit) => (
+                <div className="flex flex-wrap items-start gap-x-2">
+                  <VisitMovementForm visitId={visit.id} direction="in" />
+                  <CancelVisitForm visitId={visit.id} />
+                </div>
+              )}
+            />
+            <VisitList
+              id="gate-waiting" heading="h3" title="Waiting for resident" visits={pending} tone="attention"
+              empty="No requests awaiting a reply."
+              action={(visit) => <CancelVisitForm visitId={visit.id} />}
+            />
+            <VisitList
+              id="gate-on-site" heading="h3" title="On site" visits={inside} tone="active"
+              empty="Nobody is checked in right now."
+              action={(visit) => <VisitMovementForm visitId={visit.id} direction="out" />}
+            />
+          </div>
         </div>
+        <VisitList
+          id="gate-history" title="Recent activity" visits={history}
+          empty="No past visits."
+        />
       </main>
-    </Phone>
+    </StaffWorkspace>
   );
 }
 
@@ -232,7 +262,7 @@ async function renderResidentVisitors(me: Me) {
       />
       <main className={mainClass}>
         <VisitList
-          id="gate-entry-requests" title="Entry requests" visits={pending} empty="New requests from the gate will appear here." live
+          id="gate-entry-requests" title="Entry requests" visits={pending} empty="No visitors waiting for your flat." live
           description={`Each request expires after ${GATE_TICKET_WINDOW_MINUTES} minutes. Once approved, the visitor has ${GATE_TICKET_WINDOW_MINUTES} minutes to check in.`}
           action={(visit) => <VisitDecisionForm visitId={visit.id} />} alertPending
         />

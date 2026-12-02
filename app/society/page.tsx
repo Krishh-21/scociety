@@ -6,8 +6,11 @@ import { feed, listVendors, societySavings } from "@/lib/deals";
 import { rupees } from "@/lib/pricing";
 import { getMe } from "@/lib/session";
 import {
-  AppHeader, DealCard, type IconName, ModuleLink, NotificationBell, Phone, SectionHeader, StatTile, TabBar,
+  AppHeader, DealCard, type IconName, ModuleLink, NotificationBell, Phone, SectionHeader, TabBar,
 } from "@/components/ui";
+import { Ledger, SectionTitle } from "@/components/ResidentWorkspace";
+import { listSocietyGuards } from "@/lib/society-access";
+import { listMembershipRequests } from "@/lib/society-membership";
 import { translator } from "@/lib/i18n";
 import { ApproveDealForm } from "@/components/forms";
 import { can } from "@/lib/authz";
@@ -24,8 +27,9 @@ type Module = { href: string; label: string; description: string; icon: IconName
  * The society's module directory. Grouped by what a resident is trying to do
  * so a new module slots into an existing group (or adds one) without a redesign.
  */
-function societyModules({ committee, gateWaiting, openComplaints, filling, demo }: {
-  committee: boolean; gateWaiting: number; openComplaints: number; filling: number; demo: boolean;
+function societyModules({ committee, gateWaiting, visitorsToday, openComplaints, flatRequests, guards, filling, demo }: {
+  committee: boolean; gateWaiting: number; visitorsToday: number | null; openComplaints: number;
+  flatRequests: number; guards: { active: number; total: number } | null; filling: number; demo: boolean;
 }): { id: string; title: string; modules: Module[] }[] {
   return [
     {
@@ -35,11 +39,15 @@ function societyModules({ committee, gateWaiting, openComplaints, filling, demo 
         {
           href: "/society/visitors", label: "Visitors", icon: "gate",
           description: "Approve arrivals and see your flat’s gate log.",
-          meta: gateWaiting ? `${gateWaiting} waiting` : undefined,
+          meta: gateWaiting ? `${gateWaiting} waiting` : visitorsToday ? `${visitorsToday} today` : undefined,
         },
         { href: "/society/visitors#invite-guest", label: "Guest passes", icon: "key", description: "Create a one-time entry code for a guest." },
         ...(committee
-          ? [{ href: "/society/guard-access", label: "Guard access", icon: "shield" as const, description: "Add guards and turn their access on or off." }]
+          ? [{
+              href: "/society/guard-access", label: "Guard access", icon: "shield" as const,
+              description: "Add guards and turn their access on or off.",
+              meta: guards ? (guards.total ? `${guards.active} active` : "No guards yet") : undefined,
+            }]
           : []),
       ],
     },
@@ -52,7 +60,11 @@ function societyModules({ committee, gateWaiting, openComplaints, filling, demo 
         { href: "/society/community#polls", label: "Voting", icon: "vote", description: "Have your say on society decisions." },
         { href: "/society/community#amenities", label: "Amenities", icon: "calendar", description: "Reserve shared spaces." },
         ...(committee
-          ? [{ href: "/society/membership", label: "Flat requests", icon: "users" as const, description: "Review requests to join your society." }]
+          ? [{
+              href: "/society/membership", label: "Flat requests", icon: "users" as const,
+              description: "Review requests to join your society.",
+              meta: flatRequests ? `${flatRequests} to review` : undefined,
+            }]
           : []),
       ],
     },
@@ -129,20 +141,43 @@ export default async function SocietyPage() {
     }))),
   ]);
   const completed = past.filter((d) => d.status === "completed");
-  const [finances, thisMonth, complaints, gate] = committee ? await Promise.all([
+  const [finances, thisMonth, complaints, gate, requests, guards] = committee ? await Promise.all([
     financeSummary(societyId),
     financeSummary(societyId, financeToday().slice(0, 7)),
     complaintSummary(societyId),
     gateSummary(societyId),
-  ]) : [null, null, null, null];
-  const dashboard = finances ? [
-    { label: "This month’s dues collected", value: financeMoney(thisMonth?.collectedPaise ?? 0), href: "/society/finance" },
-    { label: "Dues outstanding", value: financeMoney(finances.outstandingPaise), href: "/society/finance?status=outstanding" },
-    { label: "Open complaints", value: String(complaints?.openComplaints ?? 0), href: "/society/complaints" },
-    { label: "Visitors today", value: String(gate?.visitorsToday ?? 0), href: "/society/visitors#society-gate-activity" },
+    listMembershipRequests(me),
+    listSocietyGuards(me),
+  ]) : [null, null, null, null, null, null];
+  // The committee's books. Gate, helpdesk and onboarding counts live on their
+  // modules below so no number is shown twice on this page.
+  const books = finances ? [
+    { label: "Collected this month", value: financeMoney(thisMonth?.collectedPaise ?? 0), href: "/society/finance" },
+    {
+      label: "Dues outstanding", value: financeMoney(finances.outstandingPaise), href: "/society/finance?status=outstanding",
+      note: `${finances.outstandingCount} unpaid ${finances.outstandingCount === 1 ? "bill" : "bills"}`,
+      tone: finances.outstandingPaise > 0 ? "urgent" as const : undefined,
+    },
+    {
+      label: "Past due date", value: financeMoney(finances.overduePaise), href: "/society/finance?status=outstanding",
+      tone: finances.overduePaise > 0 ? "urgent" as const : undefined,
+    },
+    {
+      label: "Reported bank balance",
+      value: finances.bankBalancePaise === null ? "Not recorded" : financeMoney(finances.bankBalancePaise),
+      note: finances.bankBalanceOn ? `As of ${financeDateLabel(finances.bankBalanceOn)}` : "Record a balance",
+      href: "/society/finance",
+    },
   ] : [];
   const groups = societyModules({
-    committee, gateWaiting: gateWaiting.length, openComplaints: complaints?.openComplaints ?? 0, filling: live.length, demo,
+    committee,
+    gateWaiting: gateWaiting.length,
+    visitorsToday: gate?.visitorsToday ?? null,
+    openComplaints: complaints?.openComplaints ?? 0,
+    flatRequests: requests?.length ?? 0,
+    guards: guards ? { active: guards.filter((g) => g.isActive).length, total: guards.length } : null,
+    filling: live.length,
+    demo,
   });
 
   return (
@@ -157,29 +192,32 @@ export default async function SocietyPage() {
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
           <div className="flex flex-col gap-5 min-w-0">
             {committee && (
-              <section className="jd-panel" aria-labelledby="committee-dashboard">
-                <div className="jd-panel__head">
-                  <h2 id="committee-dashboard" className="jd-panel__title">Committee dashboard</h2>
-                  <Link href="/society/guard-access" className="jd-panel__link">
-                    Guard access <span aria-hidden="true">›</span>
-                  </Link>
-                </div>
-                <div className="grid grid-cols-2 xl:grid-cols-4 gap-2.5">
-                  {dashboard.map((card) => (
-                    <StatTile key={card.label} label={card.label} value={card.value} href={card.href} />
-                  ))}
-                </div>
-                {finances && (
-                  <StatTile
-                    label="Reported bank balance"
-                    value={finances.bankBalancePaise === null ? "Record a balance" : financeMoney(finances.bankBalancePaise)}
-                    note={finances.bankBalanceOn ? `As of ${financeDateLabel(finances.bankBalanceOn)}` : undefined}
-                    href="/society/finance"
-                  />
-                )}
-              </section>
+              <Ledger
+                headingId="committee-dashboard"
+                title="Society books"
+                link={{ href: "/society/finance/statement", label: "Monthly statement" }}
+                rows={books}
+              />
             )}
 
+            {pending.length > 0 && (
+              <section className="flex flex-col gap-3 scroll-mt-24" id="society-pending-groups" aria-labelledby="society-pending">
+                <SectionHeader id="society-pending" title="Group bookings waiting for approval" />
+                <div className="jd-card-grid">
+                  {pendingGroups.map(({ deal: d, canApprove }) => (
+                    <div key={d.id} className="flex flex-col gap-2">
+                      <DealCard deal={d} />
+                      {canApprove && <ApproveDealForm dealId={d.id} />}
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
+            <SectionTitle
+              id="society-modules"
+              kicker={committee ? "Run the society" : "Your society"}
+              title={committee ? "Committee tools" : "Everything in one place"}
+            />
             <nav aria-label="Society modules" className="grid gap-5 md:grid-cols-2 md:items-start">
               {groups.map((group) => (
                 <section key={group.id} aria-labelledby={`modules-${group.id}`} className="min-w-0">
@@ -195,19 +233,6 @@ export default async function SocietyPage() {
               ))}
             </nav>
 
-            {pending.length > 0 && (
-              <section className="flex flex-col gap-3 scroll-mt-24" id="society-pending-groups" aria-labelledby="society-pending">
-                <SectionHeader id="society-pending" title="Group bookings waiting for approval" />
-                <div className="jd-card-grid">
-                  {pendingGroups.map(({ deal: d, canApprove }) => (
-                    <div key={d.id} className="flex flex-col gap-2">
-                      <DealCard deal={d} />
-                      {canApprove && <ApproveDealForm dealId={d.id} />}
-                    </div>
-                  ))}
-                </div>
-              </section>
-            )}
           </div>
 
           <aside className="flex flex-col gap-5 min-w-0" aria-label="Society at a glance">

@@ -1,10 +1,10 @@
 @import "tailwindcss";
 
 @theme {
-  --color-brand-50: #ebeeff;
-  --color-brand-500: #5269d9;
-  --color-brand-600: #314ec5;
-  --color-brand-700: #293faa;
+  --color-brand-50: #e2f1e9;
+  --color-brand-500: #307e73;
+  --color-brand-600: #165953;
+  --color-brand-700: #124c46;
 
   --color-save-50: #eaf4ed;
   --color-save-500: #4e906f;
@@ -18,17 +18,17 @@
   --color-danger-50: #fee9ef;
   --color-danger-600: #c01048;
 
-  --color-ink-900: #17223b;
-  --color-ink-700: #3b4962;
-  --color-ink-500: #566379;
-  --color-ink-300: #657187;
+  --color-ink-900: #222e2d;
+  --color-ink-700: #405350;
+  --color-ink-500: #536463;
+  --color-ink-300: #61716e;
 
-  --color-line: #dbe1ed;
-  --color-surface: #ffffff;
-  --color-canvas: #fbfaf7;
-  --color-canvas-alt: #eff2f8;
+  --color-line: #d9ddd4;
+  --color-surface: #fffefa;
+  --color-canvas: #f6f5ef;
+  --color-canvas-alt: #eeeee6;
 
-  --radius-card: 16px;
+  --radius-card: 14px;
   --font-sans: "DM Sans", ui-sans-serif, system-ui, "Segoe UI", sans-serif;
 }
 
@@ -37,16 +37,18 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --color-ink-900: #edf1fd;
-    --color-ink-700: #cdd5e8;
-    --color-ink-500: #aab6d0;
-    --color-ink-300: #99a7c3;
-    --color-line: #35425c;
-    --color-surface: #191f30;
-    --color-canvas: #101522;
-    --color-canvas-alt: #222b40;
-    --color-brand-50: #26345d;
-    --color-brand-700: #a7b5ff;
+    --color-ink-900: #f0f1e9;
+    --color-ink-700: #cdd7d1;
+    --color-ink-500: #adbcb7;
+    --color-ink-300: #a2b3ae;
+    --color-line: #394743;
+    --color-surface: #1b2826;
+    --color-canvas: #121d1c;
+    --color-canvas-alt: #273734;
+    --color-brand-50: #243f38;
+    --color-brand-700: #9edbc8;
+    --color-brand-500: #70b7a7;
+    --color-brand-600: #226b63;
     --color-save-50: #1d362d;
     --color-save-700: #9edbb9;
     --color-warn-50: #2a1d0b;
@@ -58,16 +60,18 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --color-ink-900: #edf1fd;
-  --color-ink-700: #cdd5e8;
-  --color-ink-500: #aab6d0;
-  --color-ink-300: #99a7c3;
-  --color-line: #35425c;
-  --color-surface: #191f30;
-  --color-canvas: #101522;
-  --color-canvas-alt: #222b40;
-  --color-brand-50: #26345d;
-  --color-brand-700: #a7b5ff;
+  --color-ink-900: #f0f1e9;
+  --color-ink-700: #cdd7d1;
+  --color-ink-500: #adbcb7;
+  --color-ink-300: #a2b3ae;
+  --color-line: #394743;
+  --color-surface: #1b2826;
+  --color-canvas: #121d1c;
+  --color-canvas-alt: #273734;
+  --color-brand-50: #243f38;
+  --color-brand-700: #9edbc8;
+  --color-brand-500: #70b7a7;
+  --color-brand-600: #226b63;
   --color-save-50: #1d362d;
   --color-save-700: #9edbb9;
   --color-warn-50: #2a1d0b;
@@ -110,6 +114,25 @@
 @layer components {
   .tnum {
     font-variant-numeric: tabular-nums;
+  }
+
+  .jd-app .btn {
+    border-radius: 10px;
+  }
+  .jd-app :is(details.card, details.jd-panel) > summary {
+    min-height: 44px;
+    align-content: center;
+    color: var(--color-brand-700);
+    cursor: pointer;
+  }
+  .jd-app :is(input:not([type="checkbox"], [type="radio"], [type="hidden"]), select, textarea) {
+    max-width: 100%;
+    accent-color: var(--color-brand-600);
+  }
+  @media (max-width: 639px) {
+    .jd-app :is(input:not([type="checkbox"], [type="radio"], [type="hidden"]), select, textarea) {
+      font-size: max(1rem, 16px);
+    }
   }
 
   .card {

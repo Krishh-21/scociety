@@ -203,13 +203,13 @@ export function SlabEditor({ deal }: { deal: DealView }) {
       <p className="eyebrow mb-3">Your price ladder · list {Math.round(deal.listPricePaise / 100)}</p>
       <div className="flex flex-col gap-2">
         {rows.map((s, i) => (
-          <div key={i} className="flex items-center gap-2 text-sm">
+          <div key={i} className="grid grid-cols-[minmax(0,5rem)_auto_minmax(0,7rem)] items-center gap-2 text-sm">
             <input
               name={`flats${i}`}
               defaultValue={s?.minFlats ?? ""}
               placeholder={deal.basisLabel}
               inputMode="numeric"
-              className="card px-2 py-1.5 w-20 tnum"
+              className="card px-2 py-2 min-w-0 w-full tnum"
               aria-label={`Slab ${i + 1} minimum flats`}
             />
             <span className="text-ink-500">{deal.basisLabel} →</span>
@@ -218,7 +218,7 @@ export function SlabEditor({ deal }: { deal: DealView }) {
               defaultValue={s ? Math.round(s.pricePaise / 100) : ""}
               placeholder="₹ per unit"
               inputMode="numeric"
-              className="card px-2 py-1.5 w-28 tnum"
+              className="card px-2 py-2 min-w-0 w-full tnum"
               aria-label={`Slab ${i + 1} price in rupees`}
             />
           </div>

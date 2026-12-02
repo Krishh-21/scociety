@@ -23,7 +23,7 @@ export default async function StatementPage({ searchParams }: { searchParams: Pr
   return (
     <main className="mx-auto min-h-screen max-w-[760px] border-x border-line bg-canvas print:min-h-0 print:max-w-none print:border-0 print:bg-white print:text-black">
       <div className="print:hidden">
-        <AppHeader title="Finance statement" subtitle={residency.societyName} back={{ href: FINANCE_HOME, label: "Society finance" }} />
+        <AppHeader title="Finance statement" titleAs="p" subtitle={residency.societyName} back={{ href: FINANCE_HOME, label: "Society finance" }} />
       </div>
       <div className="grid gap-4 p-4">
         <FinanceNav active="statement" />

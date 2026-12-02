@@ -1,16 +1,6 @@
-/*
- * Public-site palette. Every marketing page renders inside `.mk`, which re-points the
- * shared Tailwind colour tokens at the JODO brand — so `bg-brand-600`, `.card`,
- * `.btn-primary` and focus rings all pick it up without touching the signed-in app's
- * tokens in app/globals.css.
- *
- * Deep navy #17223b · indigo #314ec5 · pale indigo #ebeeff · warm off-white #fbfaf7 ·
- * soft slate #eff2f8 · amber only where something needs attention.
- */
+/* Marketing pages share the app's ink, paper and action colours. */
 .mk {
-  --mk-navy: #17223b;
-  --mk-indigo: #314ec5;
-  --mk-indigo-pale: #ebeeff;
+  --mk-navy: #172e2a;
   --mk-amber: #f3a712;
   --mk-amber-soft: #fff3d6;
   --mk-amber-ink: #7a4b00;
@@ -18,80 +8,42 @@
   --mk-ok-soft: #e4f4ea;
   --mk-ok-ink: #176238;
 
-  --color-brand-50: #ebeeff;
-  --color-brand-500: #4a64d8;
-  --color-brand-600: #314ec5;
-  --color-brand-700: #2840a8;
 
   --color-save-50: #e4f4ea;
   --color-save-500: #2f8a57;
   --color-save-600: #237a4a;
   --color-save-700: #176238;
 
-  --color-ink-900: #17223b;
-  --color-ink-700: #3a4560;
-  --color-ink-500: #59637c;
-  --color-ink-300: #8b93a7;
 
-  --color-line: #e1e5ee;
-  --color-surface: #ffffff;
-  --color-canvas: #fbfaf7;
-  --color-canvas-alt: #eff2f8;
 
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .mk {
-    --mk-indigo-pale: #1f2a52;
     --mk-amber-soft: #3a2a08;
     --mk-amber-ink: #ffd27a;
     --mk-amber-line: #6d5222;
     --mk-ok-soft: #12301f;
     --mk-ok-ink: #8fd8ae;
-    --color-brand-50: #1f2a52;
-    --color-brand-500: #8399ff;
-    --color-brand-600: #4561d6;
-    --color-brand-700: #a9b8ff;
     --color-save-50: #12301f;
     --color-save-500: #5cc08a;
     --color-save-600: #2a8a55;
     --color-save-700: #8fd8ae;
-    --color-ink-900: #eef1f8;
-    --color-ink-700: #c5cbdb;
-    --color-ink-500: #9ca5bc;
-    --color-ink-300: #6c7591;
-    --color-line: #2a3350;
-    --color-surface: #191f30;
-    --color-canvas: #101522;
-    --color-canvas-alt: #19213a;
     color-scheme: dark;
   }
 }
 
 :root[data-theme="dark"] .mk {
-  --mk-indigo-pale: #1f2a52;
   --mk-amber-soft: #3a2a08;
   --mk-amber-ink: #ffd27a;
   --mk-amber-line: #6d5222;
   --mk-ok-soft: #12301f;
   --mk-ok-ink: #8fd8ae;
-  --color-brand-50: #1f2a52;
-  --color-brand-500: #8399ff;
-  --color-brand-600: #4561d6;
-  --color-brand-700: #a9b8ff;
   --color-save-50: #12301f;
   --color-save-500: #5cc08a;
   --color-save-600: #2a8a55;
   --color-save-700: #8fd8ae;
-  --color-ink-900: #eef1f8;
-  --color-ink-700: #c5cbdb;
-  --color-ink-500: #9ca5bc;
-  --color-ink-300: #6c7591;
-  --color-line: #2a3350;
-  --color-surface: #191f30;
-  --color-canvas: #101522;
-  --color-canvas-alt: #19213a;
   color-scheme: dark;
 }
 
@@ -114,7 +66,10 @@
     text-wrap: pretty;
   }
 
-  /* Navy panels stay navy in both themes. */
+  .mk .btn { border-radius: 10px; }
+  .mk header a.mk-btn-outline { background: transparent; box-shadow: none; }
+  .mk header a.mk-btn-outline:hover { text-decoration: underline; text-underline-offset: 3px; }
+
   .mk-navy,
   .mk-forest {
     background: var(--mk-navy);
@@ -122,14 +77,14 @@
   }
   :root[data-theme="dark"] .mk .mk-navy,
   :root[data-theme="dark"] .mk .mk-forest {
-    background: #0a0f1c;
-    box-shadow: inset 0 1px 0 #2a3350;
+    background: #10201e;
+    box-shadow: inset 0 1px 0 #35443f;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) .mk .mk-navy,
     :root:not([data-theme="light"]) .mk .mk-forest {
-      background: #0a0f1c;
-      box-shadow: inset 0 1px 0 #2a3350;
+      background: #10201e;
+      box-shadow: inset 0 1px 0 #35443f;
     }
   }
 
@@ -141,7 +96,7 @@
   }
   .mk-btn-light:hover:not(:disabled),
   .mk-btn-lime:hover:not(:disabled) {
-    background: #ebeeff;
+    background: #e2f1e9;
   }
   .mk-btn-ghost-light {
     background: transparent;
@@ -162,7 +117,7 @@
   .mk-navy :focus-visible,
   .mk-forest :focus-visible,
   .mk-on-dark:focus-visible {
-    outline-color: #c3cdff;
+    outline-color: #b5dfcf;
   }
 
   /* Small status chips used in the product illustrations and module cards. */
