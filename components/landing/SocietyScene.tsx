@@ -581,6 +581,10 @@ function Scene({ story, step, demo }: { story: StoryKey | null; step: number; de
 export function SocietyScene({ demo }: { demo: boolean }) {
   const [story, setStory] = useState<StoryKey | null>(null);
   const [step, setStep] = useState(0);
+  const [angle, setAngle] = useState(34);
+  const [dragging, setDragging] = useState(false);
+  const pointer = useRef<{ id: number; start: number; angle: number; moved: boolean } | null>(null);
+  const clampAngle = (value: number) => Math.min(64, Math.max(4, value));
   const stops = tourStops(demo);
   const active = stops.find((stop) => stop.id === story);
   const directory = useRef<HTMLDivElement>(null);
@@ -596,8 +600,34 @@ export function SocietyScene({ demo }: { demo: boolean }) {
   return (
     <figure className="lx-scene m-0" data-story={story ?? "none"} data-step={step} aria-label="Interactive society tour">
       <div className="lx-stage-box">
-        <div className="lx-stage" aria-hidden="true" data-cam={story ?? "overview"}
+        <div className="lx-stage" aria-hidden="true" data-cam={story ?? "overview"} data-dragging={dragging || undefined}
+          style={{ "--rz": `${angle}deg` } as CSSProperties}
+          onPointerDown={(event) => {
+            if (event.isPrimary && event.button === 0) {
+              pointer.current = { id: event.pointerId, start: event.clientX, angle, moved: false };
+            }
+          }}
+          onPointerMove={(event) => {
+            const gesture = pointer.current;
+            if (!gesture || gesture.id !== event.pointerId) return;
+            const distance = event.clientX - gesture.start;
+            if (!gesture.moved && Math.abs(distance) < 6) return;
+            if (!gesture.moved) {
+              event.currentTarget.setPointerCapture(event.pointerId);
+              gesture.moved = true;
+              setDragging(true);
+            }
+            setAngle(clampAngle(gesture.angle + distance / 3));
+          }}
+          onPointerUp={() => setDragging(false)}
+          onPointerCancel={() => { pointer.current = null; setDragging(false); }}
+          onPointerLeave={(event) => {
+            if (!event.currentTarget.hasPointerCapture(event.pointerId)) pointer.current = null;
+          }}
           onClick={(event) => {
+            const moved = pointer.current?.moved;
+            pointer.current = null;
+            if (moved) return;
             const place = event.target instanceof Element ? event.target.closest<HTMLElement>("[data-place]")?.dataset.place : undefined;
             const stop = stops.find((item) => item.id === place);
             if (stop) pick(stop.id);
@@ -605,6 +635,11 @@ export function SocietyScene({ demo }: { demo: boolean }) {
           <div className="lx-tilt">
             <Scene story={story} step={step} demo={demo} />
           </div>
+        </div>
+        <div className="lx-camera" role="group" aria-label="Courtyard view">
+          <button type="button" onClick={() => setAngle(value => clampAngle(value - 15))} disabled={angle <= 4} aria-label="Rotate left">←</button>
+          <button type="button" onClick={() => setAngle(34)} disabled={angle === 34}>Reset view</button>
+          <button type="button" onClick={() => setAngle(value => clampAngle(value + 15))} disabled={angle >= 64} aria-label="Rotate right">→</button>
         </div>
       </div>
 
@@ -640,7 +675,7 @@ export function SocietyScene({ demo }: { demo: boolean }) {
               <p className="lx-step__text" id="lx-step-detail">{active.steps[step].text}</p>
             </>
           ) : (
-            <p className="lx-story__hint">Tap a building or choose a feature to walk through an example.</p>
+            <p className="lx-story__hint">Drag to rotate. Tap a building or choose a feature to see how it works.</p>
           )}
         </div>
       </div>

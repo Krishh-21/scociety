@@ -202,6 +202,16 @@
     padding-block: clamp(32px, 5vw, 74px) clamp(36px, 5vw, 64px);
   }
   .lx-hero__grid > * { min-width: 0; }
+  .lx-setup-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-top: 6px;
+    color: var(--color-brand-700);
+    font-size: 14px;
+    text-underline-offset: 4px;
+    text-decoration: underline;
+  }
   .lx-kicker {
     color: var(--color-ink-700);
     font-size: 14px;
@@ -264,14 +274,12 @@
     width: 100%;
   }
   /*
-   * One fixed, orthographic camera (no perspective): the model's projected size is known
-   * exactly, so the stage is sized to hold all of it, rooftops and base included, with
-   * breathing room on every side. --k is the stage width in scene units, --kh its height.
+   * Reserve space around the model across the supported range of rotation.
    */
   .lx-stage {
-    --k: 140;
-    --kh: 108;
-    --wy: 64.3;
+    --k: 156;
+    --kh: 122;
+    --wy: 72;
     --u: calc(min(100cqi, 720px) / var(--k));
     --rx: 56deg;
     --rz: 34deg;
@@ -290,10 +298,33 @@
     height: calc(var(--u) * var(--kh));
     margin-inline: auto;
     overflow: clip;
+    perspective: calc(var(--u) * 480);
+    perspective-origin: center 52%;
+    cursor: grab;
     touch-action: pan-y;
     user-select: none;
     -webkit-user-select: none;
   }
+  .lx-stage[data-dragging], .lx-stage[data-dragging] * { cursor: grabbing; }
+  .lx-camera {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin: 0 0 16px;
+  }
+  .lx-camera button {
+    min-width: 44px;
+    min-height: 44px;
+    padding-inline: 12px;
+    border: 1px solid var(--color-line);
+    border-radius: 8px;
+    color: var(--color-brand-700);
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .lx-camera button:disabled { color: var(--color-ink-500); }
+  .lx-camera button:not(:disabled):hover { background: var(--color-brand-50); }
   .lx-tilt {
     position: absolute;
     inset: 0;

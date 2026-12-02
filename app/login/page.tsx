@@ -13,12 +13,12 @@ export const metadata: Metadata = { title: "Sign in", robots: { index: false, fo
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string | string[]; google?: string | string[] }>;
+  searchParams: Promise<{ next?: string | string[]; google?: string | string[]; join?: string }>;
 }) {
-  const { next, google } = await searchParams;
-  if (await getMe()) redirect("/");
+  const { next, google, join } = await searchParams;
+  if (await getMe()) redirect(join === "1" ? "/onboarding" : "/");
   if (isDemoMode()) {
-    return <LoginForm mode="demo" demoHref={demoSignInHref(dealReturnPath(next))} />;
+    return <LoginForm mode="demo" joining={join === "1"} demoHref={demoSignInHref(dealReturnPath(next))} />;
   }
   const googleEnabled = !!googleAuthConfig();
   const emailEnabled = emailAuthEnabled();
@@ -32,6 +32,7 @@ export default async function LoginPage({
   return (
     <LoginForm
       mode={smsAuthConfig() ? "sms" : "unavailable"}
+      joining={join === "1"}
       turnstileSiteKey={process.env.JODO_TURNSTILE_SITE_KEY?.trim()}
       googleEnabled={googleEnabled}
       googleEmail={pendingGoogle?.email}

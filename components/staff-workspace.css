@@ -16,9 +16,9 @@
     --sw-ink-2: #3d4354;
     --sw-ink-3: #5b6070;
     --sw-line: #e3dacb;
-    --sw-teal: #0d6b69;
-    --sw-teal-strong: #0a5654;
-    --sw-teal-wash: #e1f0ed;
+    --sw-teal: #2448c6;
+    --sw-teal-strong: #1c38a2;
+    --sw-teal-wash: #e8eeff;
     --sw-terra: #a9471f;
     --sw-terra-wash: #fbe9df;
     --sw-amber: #8f5c00;
@@ -33,7 +33,7 @@
     --color-ink-500: var(--sw-ink-3);
     --color-ink-300: #59606e;
     --color-brand-50: var(--sw-teal-wash);
-    --color-brand-500: #138582;
+    --color-brand-500: #3a61dc;
     --color-brand-600: var(--sw-teal);
     --color-brand-700: var(--sw-teal-strong);
     --color-warn-50: var(--sw-amber-wash);
@@ -59,9 +59,9 @@
       --sw-ink-2: #d6d0c4;
       --sw-ink-3: #b3ada1;
       --sw-line: #343845;
-      --sw-teal: #176c68;
-      --sw-teal-strong: #79d0c7;
-      --sw-teal-wash: #15302f;
+      --sw-teal: #3458cc;
+      --sw-teal-strong: #b2c5ff;
+      --sw-teal-wash: #243359;
       --sw-terra: #f0916a;
       --sw-terra-wash: #3a231a;
       --sw-amber: #efbf62;
@@ -78,9 +78,9 @@
     --sw-ink-2: #d6d0c4;
     --sw-ink-3: #b3ada1;
     --sw-line: #343845;
-    --sw-teal: #176c68;
-    --sw-teal-strong: #79d0c7;
-    --sw-teal-wash: #15302f;
+    --sw-teal: #3458cc;
+    --sw-teal-strong: #b2c5ff;
+    --sw-teal-wash: #243359;
     --sw-terra: #f0916a;
     --sw-terra-wash: #3a231a;
     --sw-amber: #efbf62;

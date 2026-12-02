@@ -12,7 +12,10 @@ export default async function OnboardingPage({
 }) {
   const me = await getMe();
   const next = dealReturnPath((await searchParams).next);
-  if (!me) redirect(dealReturnHref("/login", next));
+  if (!me) {
+    if (next) redirect(dealReturnHref("/login", next));
+    redirect("/login?join=1");
+  }
   if (me.user.role === "vendor") redirect("/vendor");
   if (me.user.role === "ops") redirect("/ops");
   if (me.user.role === "guard") redirect("/society/visitors");

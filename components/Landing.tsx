@@ -46,13 +46,14 @@ export default async function Landing() {
                 Let a delivery into B-1204, reserve the court for six or find out who’s fixing the lift.
               </p>
               <div id="lx-hero-cta" className="lx-cta">
-                <Link href="#request" className="btn btn-primary h-12 px-6 text-[16px]">
-                  Set up your society
+                <Link href="/login?join=1" className="btn btn-primary h-12 px-5 text-[16px]">
+                  Join your society
                 </Link>
                 <Link href="/login" className="btn mk-btn-outline h-12 px-1 text-[16px]">
                   Sign in
                 </Link>
               </div>
+              <Link href="#request" className="lx-setup-link">Set up a new society</Link>
             </div>
             <SocietyScene demo={demo} />
           </div>

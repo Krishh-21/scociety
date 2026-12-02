@@ -12,6 +12,7 @@ type LoginFormProps = {
   demoHref?: string;
   turnstileSiteKey?: string;
   googleEnabled?: boolean;
+  joining?: boolean;
   googleEmail?: string;
   googleLinkId?: string;
   googleError?: string;
@@ -32,28 +33,28 @@ export default function LoginForm({ mode, demoHref, ...props }: LoginFormProps) 
     <AuthShell>
       {mode === "sms"
         ? <SmsLogin {...props} />
-        : <Unavailable demoHref={mode === "demo" ? demoHref ?? "/demo/sign-in" : undefined} />}
+        : <Unavailable joining={props.joining} demoHref={mode === "demo" ? demoHref ?? "/demo/sign-in" : undefined} />}
     </AuthShell>
   );
 }
 
-function Unavailable({ demoHref }: { demoHref?: string }) {
+function Unavailable({ demoHref, joining }: { demoHref?: string; joining?: boolean }) {
   return (
     <>
-      <AuthHeading title="Sign in to JODO">
-        <p>Use the mobile number registered with your society.</p>
+      <AuthHeading title={joining ? "Join your society" : "Sign in to JODO"}>
+        <p>{joining ? "Verify your mobile number, find your society and request access to your flat." : "Use the mobile number registered with your society."}</p>
       </AuthHeading>
       <div className="jd-signin__notice">
         <p className="jd-signin__notice-title">Text-message sign-in is off</p>
         <p>
           {demoHref
-            ? "SMS sign-in is unavailable in this test workspace."
+            ? "This test workspace uses sample accounts. Join your real society from its resident JODO site."
             : "We can’t send sign-in codes right now. Please try again later."}
         </p>
       </div>
       {demoHref && <Link href={demoHref} className="btn btn-quiet w-full">Open demo</Link>}
       <p className="jd-signin__help">
-        Need access? <Link href="/help#getting-started">Read the sign-in guide</Link>
+        {joining ? <Link href="/login">Back to sign-in</Link> : <Link href="/login?join=1">Join an existing society</Link>}
       </p>
     </>
   );
@@ -61,7 +62,7 @@ function Unavailable({ demoHref }: { demoHref?: string }) {
 
 function SmsLogin({
   turnstileSiteKey: siteKey, googleEnabled, googleEmail, googleLinkId, googleError,
-  emailEnabled, emailLinkEmail, emailLinkId,
+  emailEnabled, emailLinkEmail, emailLinkId, joining,
 }: Omit<LoginFormProps, "mode" | "demoHref">) {
   const [request, sendCode, sending] = useActionState(sendSignInCode, {});
   const [backFrom, setBackFrom] = useState<typeof request>();
@@ -93,7 +94,7 @@ function SmsLogin({
   const blocked = sending || (!!siteKey && !captchaToken);
   return (
     <>
-      <AuthHeading title={link ? "Confirm your mobile number" : "Sign in to JODO"}>
+      <AuthHeading title={link ? "Confirm your mobile number" : joining ? "Join your society" : "Sign in to JODO"}>
         {link ? (
           <p>
             {link.method === "google" ? "You’re signed in with Google as " : "You’ve verified "}
@@ -101,6 +102,8 @@ function SmsLogin({
             Enter the Indian mobile number registered with your society. We’ll text you a 6-digit code to link
             {link.method === "google" ? " your Google account" : " your email address"} to JODO.
           </p>
+        ) : joining ? (
+          <p>Verify your number to request access to your flat. Your society committee reviews the request.</p>
         ) : (
           <p>Use the mobile number registered with your society. We’ll text you a 6-digit code.</p>
         )}
@@ -136,7 +139,7 @@ function SmsLogin({
         </div>
       )}
       <p className="jd-signin__help">
-        New here or changed your number? <Link href="/help#getting-started">Get help</Link>
+        {joining ? <Link href="/login">Already a member? Sign in</Link> : <Link href="/login?join=1">Join an existing society</Link>}
       </p>
     </>
   );

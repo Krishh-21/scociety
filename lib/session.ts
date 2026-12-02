@@ -33,6 +33,18 @@ export async function createSession(userId: string) {
   const jar = await cookies();
   const name = sessionCookieName();
   const previous = sessionKey(jar.get(name)?.value);
+  const token = await issueSession(userId, previous);
+  jar.set(name, token, {
+    httpOnly: true,
+    sameSite: "lax",
+    path: "/",
+    secure: process.env.NODE_ENV === "production",
+    maxAge: 60 * 60 * 24 * SESSION_DAYS,
+  });
+  return token;
+}
+
+export async function issueSession(userId: string, previous?: string | null) {
   const token = randomBytes(32).toString("base64url");
   const now = Date.now();
   await inTransaction(async () => {
@@ -43,13 +55,6 @@ export async function createSession(userId: string) {
       new Date(now + SESSION_DAYS * 86_400_000).toISOString(),
     );
     await run("DELETE FROM session WHERE expiresAt < ?", new Date(now).toISOString());
-  });
-  jar.set(name, token, {
-    httpOnly: true,
-    sameSite: "lax",
-    path: "/",
-    secure: process.env.NODE_ENV === "production",
-    maxAge: 60 * 60 * 24 * SESSION_DAYS,
   });
   return token;
 }
@@ -80,7 +85,19 @@ export async function destroySession() {
 }
 
 export async function getMe(): Promise<Me | null> {
-  const token = await currentSessionId();
+  return sessionMember(await currentSessionId());
+}
+
+export function getNativeMember(token?: string) {
+  return sessionMember(sessionKey(token));
+}
+
+export async function revokeNativeSession(token?: string) {
+  const key = sessionKey(token);
+  if (key) await run("DELETE FROM session WHERE token = ?", key);
+}
+
+async function sessionMember(token: string | null): Promise<Me | null> {
   if (!token) return null;
   const row = await one<User & {
     residencyId: string; societyId: string; societyName: string;

@@ -1,6 +1,6 @@
 /* Marketing pages share the app's ink, paper and action colours. */
 .mk {
-  --mk-navy: #172e2a;
+  --mk-navy: #152346;
   --mk-amber: #f3a712;
   --mk-amber-soft: #fff3d6;
   --mk-amber-ink: #7a4b00;
@@ -77,14 +77,14 @@
   }
   :root[data-theme="dark"] .mk .mk-navy,
   :root[data-theme="dark"] .mk .mk-forest {
-    background: #10201e;
-    box-shadow: inset 0 1px 0 #35443f;
+    background: #10192f;
+    box-shadow: inset 0 1px 0 #344363;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) .mk .mk-navy,
     :root:not([data-theme="light"]) .mk .mk-forest {
-      background: #10201e;
-      box-shadow: inset 0 1px 0 #35443f;
+      background: #10192f;
+      box-shadow: inset 0 1px 0 #344363;
     }
   }
 
@@ -96,7 +96,7 @@
   }
   .mk-btn-light:hover:not(:disabled),
   .mk-btn-lime:hover:not(:disabled) {
-    background: #e2f1e9;
+    background: #e8eeff;
   }
   .mk-btn-ghost-light {
     background: transparent;
@@ -117,7 +117,7 @@
   .mk-navy :focus-visible,
   .mk-forest :focus-visible,
   .mk-on-dark:focus-visible {
-    outline-color: #b5dfcf;
+    outline-color: #b2c5ff;
   }
 
   /* Small status chips used in the product illustrations and module cards. */

@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import type { ActionState } from "@/app/actions";
 import { BrandMark } from "@/components/Brand";
+import ThemeToggle from "@/components/ThemeToggle";
 import "./sign-in.css";
 
 /** Shared frame for /login and /demo/sign-in: brand bar, one centred panel, policy footer. */
@@ -27,6 +28,7 @@ export function AuthShell({ children, aside }: { children: ReactNode; aside?: Re
           <Link href="/terms">Terms</Link>
           <Link href="/privacy">Privacy</Link>
         </nav>
+        <div className="flex justify-center pb-4"><ThemeToggle /></div>
       </footer>
     </div>
   );

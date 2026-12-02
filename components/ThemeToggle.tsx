@@ -14,14 +14,15 @@ export default function ThemeToggle() {
 
   useEffect(() => {
     try {
-      const saved = localStorage.getItem("jodo-theme") as Mode | null;
-      if (saved) setMode(saved);
+      const saved = localStorage.getItem("jodo-theme");
+      if (saved === "light" || saved === "dark") setMode(saved);
     } catch {
       /* private window */
     }
   }, []);
 
-  useEffect(() => {
+  function changeTheme(mode: Mode) {
+    setMode(mode);
     const root = document.documentElement;
     if (mode === "system") root.removeAttribute("data-theme");
     else root.setAttribute("data-theme", mode);
@@ -30,16 +31,16 @@ export default function ThemeToggle() {
     } catch {
       /* private window */
     }
-  }, [mode]);
+  }
 
   return (
     <div className="flex gap-1.5" role="group" aria-label="Theme">
       {(["system", "light", "dark"] as Mode[]).map((m) => (
         <button
           key={m}
-          onClick={() => setMode(m)}
+          onClick={() => changeTheme(m)}
           aria-pressed={mode === m}
-          className={`pill capitalize ${mode === m ? "bg-brand-600 text-white" : "bg-canvas-alt text-ink-700"}`}
+          className={`pill min-h-11 capitalize ${mode === m ? "bg-brand-600 text-white" : "bg-canvas-alt text-ink-700"}`}
         >
           {m}
         </button>

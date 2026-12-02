@@ -14,15 +14,15 @@
 @layer components {
   .jd-app,
   .jd-console-head {
-    --jd-navy: #183b37;
-    --jd-navy-2: #204a43;
+    --jd-navy: #182b55;
+    --jd-navy-2: #254284;
     --jd-indigo: var(--color-brand-600);
     --jd-indigo-pale: var(--color-brand-50);
     --jd-warm: #fbfaf7;
     --jd-mist: #eff2f8;
     --jd-on-navy: #f4f6fc;
     --jd-on-navy-muted: rgb(244 246 252 / 0.7);
-    --jd-on-navy-faint: #b5cac0;
+    --jd-on-navy-faint: #b4c7ee;
     --jd-amber: #b45309;
     --jd-amber-bg: #fff6e6;
     --jd-amber-line: #f2c46d;
@@ -33,8 +33,8 @@
     --jd-ease: cubic-bezier(0.22, 1, 0.36, 1);
   }
   :root[data-theme="dark"] :is(.jd-app, .jd-console-head) {
-    --jd-navy: #102c29;
-    --jd-navy-2: #1c3c36;
+    --jd-navy: #101b37;
+    --jd-navy-2: #233357;
     --jd-indigo-pale: var(--color-brand-50);
     --jd-amber: #f5b55a;
     --jd-amber-bg: #2b2111;
@@ -43,8 +43,8 @@
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) :is(.jd-app, .jd-console-head) {
-      --jd-navy: #102c29;
-      --jd-navy-2: #1c3c36;
+      --jd-navy: #101b37;
+      --jd-navy-2: #233357;
       --jd-indigo-pale: var(--color-brand-50);
       --jd-amber: #f5b55a;
       --jd-amber-bg: #2b2111;
@@ -168,6 +168,9 @@
     background: var(--color-surface);
     border-top: 1px solid var(--color-line);
     padding-bottom: env(safe-area-inset-bottom);
+  }
+  .jodo-android-shell .jd-tabs {
+    display: none;
   }
   .jd-tabs__list {
     display: grid;

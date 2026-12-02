@@ -2,6 +2,7 @@ import Link from "next/link";
 import { isDemoMode } from "@/lib/auth-mode";
 import { BrandMark } from "./Brand";
 import { MobileMenu } from "./marketing-client";
+import ThemeToggle from "./ThemeToggle";
 import "./marketing.css";
 
 export function Logo({ className = "" }: { className?: string }) {
@@ -80,6 +81,7 @@ export function MarketingFooter() {
             ["/#roles", "Residents, committee & guards"],
             ...(isDemoMode() ? [["/#services", "Home services"] as [string, string]] : []),
             ["/login", "Sign in"],
+            ["/login?join=1", "Join your society"],
           ]}
         />
         <FooterCol
@@ -103,6 +105,7 @@ export function MarketingFooter() {
         <div className={`${WRAP} py-5 flex flex-col gap-2 md:flex-row md:items-center md:justify-between text-[13px] text-white/60`}>
           <p>© {new Date().getFullYear()} JODO. Built for apartment societies in India.</p>
           <p>Product illustrations use sample data.</p>
+          <ThemeToggle />
         </div>
       </div>
     </footer>
